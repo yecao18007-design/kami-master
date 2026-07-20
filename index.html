@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡密大师 - 在线卡号密码生成器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+  width: 100%;
+  max-width: 820px;
+  overflow: hidden;
+}
+
+/* 头部 */
+.header {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: white;
+  padding: 24px 30px;
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+
+/* 主体 */
+.body { padding: 24px 30px; }
+
+/* 区块 */
+.section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* 表单行 */
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.row:last-child { margin-bottom: 0; }
+.row label { font-size: 13px; color: #475569; white-space: nowrap; min-width: 80px; font-weight: 600; }
+
+/* 单选按钮组 */
+.radio-group { display: flex; gap: 20px; flex-wrap: wrap; }
+.radio-group label { 
+  display: flex; align-items: center; gap: 6px; 
+  font-size: 13px; color: #334155; cursor: pointer; 
+  min-width: auto; font-weight: 400;
+}
+.radio-group input[type="radio"] { accent-color: #6366f1; width: 16px; height: 16px; }
+
+/* 输入框 */
+input[type="text"], input[type="number"], select {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: "Consolas", "Monaco", "Courier New", monospace;
+  color: #1e293b;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+input[type="number"] { width: 120px; }
+input.small { width: 100px; }
+input.medium { width: 160px; }
+select { width: 170px; cursor: pointer; }
+
+/* 复选框 */
+.check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.check-row input[type="checkbox"] { accent-color: #6366f1; width: 16px; height: 16px; }
+.check-row label { font-size: 13px; color: #475569; cursor: pointer; min-width: auto; font-weight: 400; }
+
+/* 提示文字 */
+.hint { font-size: 11px; color: #94a3b8; margin-left: 6px; }
+
+/* 按钮 */
+.btn-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.btn:active { transform: translateY(0); }
+.btn-generate { background: #6366f1; color: white; }
+.btn-generate:hover { background: #4f46e5; }
+.btn-export { background: #10b981; color: white; }
+.btn-export:hover { background: #059669; }
+.btn-copy { background: #f59e0b; color: white; }
+.btn-copy:hover { background: #d97706; }
+.btn-clear { background: #ef4444; color: white; }
+.btn-clear:hover { background: #dc2626; }
+
+/* 状态 */
+.status { font-size: 13px; color: #64748b; margin-left: auto; align-self: center; }
+
+/* 结果表格 */
+.table-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  max-height: 360px;
+  overflow-y: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { position: sticky; top: 0; z-index: 1; }
+th {
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 700;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 2px solid #e2e8f0;
+}
+td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; font-family: "Consolas", "Monaco", "Courier New", monospace; }
+tr:nth-child(even) td { background: #fafbfc; }
+tr:hover td { background: #eef2ff; }
+td:nth-child(1) { text-align: center; width: 60px; color: #94a3b8; }
+
+/* 空状态 */
+.empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+.empty-state .icon { font-size: 40px; margin-bottom: 8px; }
+.empty-state p { font-size: 14px; }
+
+/* 底部 */
+.footer {
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 30px;
+  text-align: center;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* 隐藏/显示 */
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🔐 卡密大师</h1>
+    <p>在线卡号密码生成器 · 批量生成卡号与密码组合 · 多种规则自由定制</p>
+  </div>
+
+  <div class="body">
+    
+    <!-- 卡号设置 -->
+    <div class="section">
+      <div class="section-title">📇 卡号设置</div>
+      
+      <div class="row">
+        <label>卡号类型:</label>
+        <div class="radio-group">
+          <label><input type="radio" name="cardType" value="number" checked onchange="toggleCardType()"> 纯数字序号</label>
+          <label><input type="radio" name="cardType" value="letter" onchange="toggleCardType()"> 字母+数字组合</label>
+        </div>
+      </div>
+
+      <!-- 纯数字 -->
+      <div id="numberSettings" class="row">
+        <label>起始号码:</label>
+        <input type="text" id="startNumber" value="10000001" class="small" placeholder="起始号码">
+        <label>卡号长度:</label>
+        <input type="number" id="numberLength" value="8" min="1" max="30" class="small" placeholder="位数">
+        <span class="hint">不足位数前面补0</span>
+      </div>
+
+      <!-- 字母+数字 -->
+      <div id="letterSettings" class="hidden">
+        <div class="row">
+          <label>组合规则:</label>
+          <select id="letterRule">
+            <option value="L+N" selected>大写字母 + 数字</option>
+            <option value="l+n">小写字母 + 数字</option>
+            <option value="Ll+N">大小写字母 + 数字</option>
+            <option value="L">纯大写字母</option>
+            <option value="l">纯小写字母</option>
+            <option value="N">纯数字</option>
+            <option value="L+l">大写字母 + 小写字母</option>
+          </select>
+          <label>长度:</label>
+          <input type="number" id="letterLength" value="10" min="1" max="30" class="small" placeholder="位数">
+        </div>
+        <div class="row">
+          <label>固定前缀:</label>
+          <input type="text" id="prefix" value="CARD" class="small" placeholder="可选">
+          <span class="hint">留空则不加前缀，如: VIP、CARD、A</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 密码设置 -->
+    <div class="section">
+      <div class="section-title">🔑 密码设置</div>
+      
+      <div class="row">
+        <label>密码规则:</label>
+        <select id="pwdRule">
+          <option value="Ll+N" selected>数字 + 大写字母 + 小写字母</option>
+          <option value="L+N">数字 + 大写字母</option>
+          <option value="l+N">数字 + 小写字母</option>
+          <option value="L+l">大写字母 + 小写字母</option>
+          <option value="N">纯数字</option>
+          <option value="L">纯大写字母</option>
+          <option value="l">纯小写字母</option>
+        </select>
+        <label>密码长度:</label>
+        <input type="number" id="pwdLength" value="10" min="1" max="50" class="small" placeholder="位数">
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="avoidSimilar" checked>
+        <label for="avoidSimilar">排除易混淆字符 (0/O/o, 1/l/I/i, 2/Z/z, 8/B)</label>
+      </div>
+    </div>
+
+    <!-- 生成数量 -->
+    <div class="section">
+      <div class="section-title">📊 生成设置</div>
+      <div class="row">
+        <label>生成数量:</label>
+        <input type="number" id="count" value="10" min="1" max="100000" placeholder="输入数量">
+        <span style="font-size:13px;color:#475569;">组</span>
+        <span class="hint">（最多 100,000 组）</span>
+      </div>
+    </div>
+
+    <!-- 按钮 -->
+    <div class="btn-row">
+      <button class="btn btn-generate" onclick="generate()">⚡ 生成</button>
+      <button class="btn btn-export" onclick="exportTxt()" id="btnExport" disabled>📥 导出 TXT</button>
+      <button class="btn btn-copy" onclick="copyAll()" id="btnCopy" disabled>📋 复制全部</button>
+      <button class="btn btn-clear" onclick="clearAll()">🗑 清空</button>
+      <span class="status" id="statusText"></span>
+    </div>
+
+    <!-- 结果 -->
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>卡号</th>
+            <th>密码</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody">
+          <tr>
+            <td colspan="3">
+              <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>设置好规则后点击「生成」按钮</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    卡密大师 v1.0 · 数据仅在本地生成，不会上传到任何服务器
+  </div>
+</div>
+
+<script>
+let allResults = [];
+
+function toggleCardType() {
+  const type = document.querySelector('input[name="cardType"]:checked').value;
+  document.getElementById('numberSettings').classList.toggle('hidden', type !== 'number');
+  document.getElementById('letterSettings').classList.toggle('hidden', type !== 'letter');
+}
+
+function getChars(ruleCode) {
+  let chars = '';
+  if (ruleCode.includes('L')) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (ruleCode.includes('l')) chars += 'abcdefghijklmnopqrstuvwxyz';
+  if (ruleCode.includes('N')) chars += '0123456789';
+  return chars;
+}
+
+function removeSimilar(chars) {
+  const similar = new Set('0Oo1lLIi2Zz8B');
+  return chars.split('').filter(c => !similar.has(c)).join('');
+}
+
+function randomStr(chars, len) {
+  let result = '';
+  for (let i = 0; i < len; i++) {
+    result += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return result;
+}
+
+function generate() {
+  const count = parseInt(document.getElementById('count').value);
+  if (!count || count < 1) {
+    alert('请输入有效的生成数量（1-100000）');
+    return;
+  }
+  if (count > 100000) {
+    alert('一次最多生成 100,000 组');
+    return;
+  }
+
+  allResults = [];
+  const cardType = document.querySelector('input[name="cardType"]:checked').value;
+  let cardNumbers = [];
+
+  if (cardType === 'number') {
+    // 纯数字序号
+    const start = parseInt(document.getElementById('startNumber').value);
+    if (isNaN(start)) {
+      alert('起始号码必须是数字');
+      return;
+    }
+    const numberLen = parseInt(document.getElementById('numberLength').value);
+    if (!numberLen || numberLen < 1 || numberLen > 30) {
+      alert('卡号长度请输入 1-30 之间的数字');
+      return;
+    }
+    for (let i = 0; i < count; i++) {
+      cardNumbers.push(String(start + i).padStart(numberLen, '0'));
+    }
+  } else {
+    // 字母+数字
+    const ruleCode = document.getElementById('letterRule').value;
+    const letterLen = parseInt(document.getElementById('letterLength').value);
+    if (!letterLen || letterLen < 1 || letterLen > 30) {
+      alert('字母卡号长度请输入 1-30 之间的数字');
+      return;
+    }
+    const prefix = document.getElementById('prefix').value.trim();
+    const chars = getChars(ruleCode);
+    if (!chars) {
+      alert('请选择至少一种字符类型用于卡号');
+      return;
+    }
+    for (let i = 0; i < count; i++) {
+      cardNumbers.push(prefix + randomStr(chars, letterLen));
+    }
+  }
+
+  // 密码
+  const pwdRuleCode = document.getElementById('pwdRule').value;
+  const pwdLen = parseInt(document.getElementById('pwdLength').value);
+  if (!pwdLen || pwdLen < 1 || pwdLen > 50) {
+    alert('密码长度请输入 1-50 之间的数字');
+    return;
+  }
+  let pwdChars = getChars(pwdRuleCode);
+  if (!pwdChars) {
+    alert('请选择至少一种字符类型用于密码');
+    return;
+  }
+  if (document.getElementById('avoidSimilar').checked) {
+    pwdChars = removeSimilar(pwdChars);
+    if (!pwdChars) {
+      alert('排除易混淆字符后没有可用字符了，请取消该选项或选择更多字符类型');
+      return;
+    }
+  }
+
+  const passwords = [];
+  for (let i = 0; i < count; i++) {
+    passwords.push(randomStr(pwdChars, pwdLen));
+  }
+
+  // 组装
+  for (let i = 0; i < count; i++) {
+    allResults.push({ idx: i + 1, card: cardNumbers[i], pwd: passwords[i] });
+  }
+
+  // 渲染
+  renderTable();
+  document.getElementById('btnExport').disabled = false;
+  document.getElementById('btnCopy').disabled = false;
+  document.getElementById('statusText').textContent = `✅ 已生成 ${count} 组`;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('resultBody');
+  if (allResults.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3"><div class="empty-state"><div class="icon">📭</div><p>设置好规则后点击「生成」按钮</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = allResults.map(r => 
+    `<tr><td>${r.idx}</td><td>${escHtml(r.card)}</td><td>${escHtml(r.pwd)}</td></tr>`
+  ).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function exportTxt() {
+  if (!allResults.length) { alert('请先生成数据'); return; }
+  
+  const now = new Date();
+  const ts = now.getFullYear() + 
+    String(now.getMonth()+1).padStart(2,'0') + 
+    String(now.getDate()).padStart(2,'0') + '_' +
+    String(now.getHours()).padStart(2,'0') + 
+    String(now.getMinutes()).padStart(2,'0') + 
+    String(now.getSeconds()).padStart(2,'0');
+  
+  let content = `卡号密码生成结果\n`;
+  content += `生成时间: ${now.toLocaleString('zh-CN')}\n`;
+  content += `数量: ${allResults.length} 组\n`;
+  content += `${'='.repeat(60)}\n`;
+  content += `${'序号'.padEnd(8)}${'卡号'.padEnd(30)}${'密码'.padEnd(30)}\n`;
+  content += `${'-'.repeat(60)}\n`;
+  allResults.forEach(r => {
+    content += `${String(r.idx).padEnd(8)}${r.card.padEnd(30)}${r.pwd.padEnd(30)}\n`;
+  });
+  content += `${'='.repeat(60)}\n`;
+
+  const blob = new Blob(['\uFEFF' + content], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `卡号密码_${ts}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  document.getElementById('statusText').textContent = '📥 已导出文件';
+}
+
+function copyAll() {
+  if (!allResults.length) return;
+  
+  let text = '序号\t卡号\t密码\n';
+  allResults.forEach(r => {
+    text += `${r.idx}\t${r.card}\t${r.pwd}\n`;
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('statusText').textContent = `📋 已复制 ${allResults.length} 组到剪贴板`;
+  }).catch(() => {
+    alert('复制失败，请尝试导出 TXT 文件');
+  });
+}
+
+function clearAll() {
+  allResults = [];
+  renderTable();
+  document.getElementById('btnExport').disabled = true;
+  document.getElementById('btnCopy').disabled = true;
+  document.getElementById('statusText').textContent = '';
+}
+</script>
+
+</body>
+</html>
